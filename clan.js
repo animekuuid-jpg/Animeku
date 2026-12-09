@@ -263,7 +263,7 @@ async function approveClanRequest(clanId, requestId) {
     const clan = clanDoc.data();
 
     const me = clan.members.find(m => m.userId === currentUser.uid);
-    if (!me || (me.role !== "leader" && me.role !== "owner" && me.role !== "admin" && me.role !== "officer")) {
+    if (!me || (me.role !== "leader" && me.role !== "owner" && me.role !== "admin")) {
       showErrorToast("Gak punya izin ACC");
       return false;
     }
@@ -322,7 +322,7 @@ async function rejectClanRequest(clanId, requestId) {
     const clan = clanDoc.data();
 
     const me = clan.members.find(m => m.userId === currentUser.uid);
-    if (!me || (me.role !== "leader" && me.role !== "owner" && me.role !== "admin" && me.role !== "officer")) {
+    if (!me || (me.role !== "leader" && me.role !== "owner" && me.role !== "admin")) {
       showErrorToast("Gak punya izin tolak");
       return false;
     }
@@ -632,7 +632,7 @@ function renderClanHeaderV2(clan) {
 /* ==================== TABS ==================== */
 function renderClanTabsV2(clan) {
   const me = clan.members.find(m => m.userId === (currentUser && currentUser.uid));
-  const canManage = me && (me.role === "leader" || me.role === "owner" || me.role === "admin" || me.role === "officer");
+  const canManage = me && (me.role === "leader" || me.role === "owner" || me.role === "admin");
   const tabs = [
     { id: "overview", label: "Overview" },
     { id: "members", label: "Members" },
