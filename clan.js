@@ -1,3 +1,11 @@
+/* Ambil data akun sendiri di clan. Kalau tidak ada di members tapi cocok dengan leaderId, anggap leader. */
+function getClanMe(clan) {
+  if (!currentUser || !clan) return null;
+  const found = (clan.members || []).find(m => m.userId === currentUser.uid);
+  if (found) return found;
+  if (clan.leaderId === currentUser.uid) return { userId: currentUser.uid, role: "leader" };
+  return null;
+}
 /* ==================== CLAN SYSTEM v11 (FULL UI + FIX CLICK) ==================== */
 
 /* ==================== XP CLAN ==================== */
@@ -262,7 +270,7 @@ async function approveClanRequest(clanId, requestId) {
     if (!clanDoc.exists) return false;
     const clan = clanDoc.data();
 
-    const me = clan.members.find(m => m.userId === currentUser.uid);
+    const me = getClanMe(clan);
     if (!me || (me.role !== "leader" && me.role !== "owner" && me.role !== "admin")) {
       showErrorToast("Gak punya izin ACC");
       return false;
@@ -321,7 +329,7 @@ async function rejectClanRequest(clanId, requestId) {
     if (!clanDoc.exists) return false;
     const clan = clanDoc.data();
 
-    const me = clan.members.find(m => m.userId === currentUser.uid);
+    const me = getClanMe(clan);
     if (!me || (me.role !== "leader" && me.role !== "owner" && me.role !== "admin")) {
       showErrorToast("Gak punya izin tolak");
       return false;
@@ -388,7 +396,7 @@ async function setClanAnnouncement(clanId, text) {
     if (!clanDoc.exists) return false;
     const clan = clanDoc.data();
 
-    const me = clan.members.find(m => m.userId === currentUser.uid);
+    const me = getClanMe(clan);
     if (!me || (me.role !== "leader" && me.role !== "owner" && me.role !== "admin" && me.role !== "officer")) {
       showErrorToast("Cuma pengurus yang bisa edit");
       return false;
@@ -631,7 +639,7 @@ function renderClanHeaderV2(clan) {
 
 /* ==================== TABS ==================== */
 function renderClanTabsV2(clan) {
-  const me = clan.members.find(m => m.userId === (currentUser && currentUser.uid));
+  const me = getClanMe(clan);
   const canManage = me && (me.role === "leader" || me.role === "owner" || me.role === "admin");
   const tabs = [
     { id: "overview", label: "Overview" },
@@ -659,7 +667,7 @@ function renderClanTabContent(clan) {
 /* ==================== OVERVIEW ==================== */
 function renderClanOverview(clan) {
   const topContrib = [...clan.members].sort((a, b) => (b.contribution || 0) - (a.contribution || 0)).slice(0, 3);
-  const me = clan.members.find(m => m.userId === (currentUser && currentUser.uid));
+  const me = getClanMe(clan);
   const canManage = me && (me.role === "leader" || me.role === "owner" || me.role === "admin" || me.role === "officer");
 
   return '<div class="clan-overview">' +
@@ -718,7 +726,7 @@ async function loadClanActivity(clanId) {
 
 /* ==================== MEMBERS ==================== */
 function renderClanMembers(clan) {
-  const me = clan.members.find(m => m.userId === (currentUser && currentUser.uid));
+  const me = getClanMe(clan);
   const isLeader = me && (me.role === "leader" || me.role === "owner");
   const isOfficer = me && (me.role === "officer" || me.role === "admin");
   const canManage = isLeader || isOfficer;
@@ -841,7 +849,7 @@ async function kickMember(clanId, targetId) {
     if (!clanDoc.exists) return false;
     const clan = clanDoc.data();
 
-    const me = clan.members.find(m => m.userId === currentUser.uid);
+    const me = getClanMe(clan);
     if (!me || (me.role !== "leader" && me.role !== "owner" && me.role !== "admin" && me.role !== "officer")) {
       showErrorToast("Gak punya izin");
       return false;
